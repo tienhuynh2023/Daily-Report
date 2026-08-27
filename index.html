@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15181C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BP - Bản tin sáng</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2315181C'/><path d='M10 46h44M10 34h44M10 22h30' stroke='%23F5A524' stroke-width='6' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#15181C;--panel:#1E242B;--panel2:#252C34;--line:#333C46;
+  --ink:#E8EDF2;--muted:#94A1AE;--amber:#F5A524;--ok:#2FA36B;--r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.45;
+  padding:0 0 calc(96px + env(safe-area-inset-bottom));
+}
+button,input,textarea{font-family:inherit;font-size:16px;color:inherit}
+
+.head{
+  position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;
+}
+.hz{width:5px;height:26px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--amber) 0 5px,#15181C 5px 10px)}
+.head h1{margin:0;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.head h1 span{display:block;font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--muted);text-transform:none}
+.head .day{margin-left:auto;font-size:13px;color:var(--amber);font-weight:600;text-align:right}
+
+.wrap{padding:14px;max-width:680px;margin:0 auto}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.sec > h2{
+  margin:0;padding:11px 13px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--panel2);border-left:4px solid var(--amber);display:flex;align-items:center;gap:8px;
+}
+.sec > h2 small{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);font-size:11px}
+.sec .in{padding:12px 13px}
+label.f{display:block;margin-bottom:11px}
+label.f:last-child{margin-bottom:0}
+label.f > span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=date],textarea{
+  width:100%;padding:11px 12px;background:#141A20;border:1px solid var(--line);
+  border-radius:var(--r);outline:none;
+}
+input:focus,textarea:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,165,36,.16)}
+textarea{resize:vertical;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  padding:9px 13px;border:1px solid var(--line);border-radius:22px;background:#141A20;
+  cursor:pointer;font-size:14px;
+}
+.chip.on{border-color:var(--amber);background:rgba(245,165,36,.14);color:var(--amber);font-weight:600}
+.hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--panel2);cursor:pointer;font-weight:500;
+}
+.btn:active{transform:scale(.98)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1A1204;font-weight:700}
+.btn.wide{width:100%}
+
+pre.out{
+  margin:0;padding:13px;background:#0F1216;border:1px solid var(--line);border-radius:var(--r);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;color:#D7E0EA;
+}
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(30,36,43,.97);
+  border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:9px;backdrop-filter:blur(8px);
+}
+.bar .btn{flex:1}
+.log{border-top:1px solid var(--line)}
+.log .item{padding:11px 13px;border-bottom:1px solid #262E37;display:flex;gap:10px;align-items:flex-start}
+.log .item b{color:var(--amber);font-size:13px;white-space:nowrap}
+.log .item p{margin:0;font-size:13px;color:var(--muted);line-height:1.45;flex:1}
+.log .item .btn{margin-left:auto}
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--panel2);border:1px solid var(--amber);padding:11px 18px;border-radius:24px;
+  z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 26px rgba(0,0,0,.55);
+  font-size:14px;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="hz"></div>
+  <h1>Bản tin sáng<span>Công trường Bình Phước</span></h1>
+  <div class="day" id="dayLbl"></div>
+</div>
+
+<div class="wrap">
+  <div class="sec">
+    <h2>1 · Thời tiết</h2>
+    <div class="in">
+      <div class="chips" id="wChips"></div>
+      <label class="f" style="margin-top:11px"><span>Hoặc tự gõ</span>
+        <input type="text" id="fWeather" placeholder="Nhiều mây, nắng nhẹ">
+      </label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>2 · Thiết bị <small>mỗi dòng một thiết bị</small></h2>
+    <div class="in">
+      <textarea id="fEquip" rows="4" placeholder="02 máy đào 200&#10;02 máy đào 470&#10;03 Howo70T"></textarea>
+      <p class="hint">Mỗi thiết bị một dòng. Chỉ sửa khi có xe/máy vào hoặc ra công trường.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>3 · Nhân sự</h2>
+    <div class="in">
+      <div class="row2">
+        <label class="f"><span>Cán bộ kỹ thuật</span><input type="text" id="fEng" inputmode="numeric" placeholder="08"></label>
+        <label class="f"><span>Công nhân</span><input type="text" id="fWorker" inputmode="numeric" placeholder="05"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>4 · Công việc <small>mỗi dòng một việc</small></h2>
+    <div class="in">
+      <textarea id="fWork" rows="5" placeholder="Lắp dựng cốt thép sàn cân điện tử&#10;Tiếp nhận 01 máy đào 470, 01 Howo70"></textarea>
+      <div class="chips" style="margin-top:10px" id="workQuick"></div>
+      <p class="hint">Bấm vào việc cũ để thêm lại vào danh sách.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Bản tin sẽ gửi</h2>
+    <div class="in"><pre class="out" id="out"></pre></div>
+  </div>
+
+  <div class="sec">
+    <h2>Nhật ký đã gửi <small id="logCount"></small></h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <button class="btn" id="btnYest">Lấy lại hôm qua</button>
+  <button class="btn amber" id="btnCopy">Chép bản tin</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY='bp_bantin_v1';
+const WEATHERS=['Nắng','Nắng nóng','Nhiều mây, nắng nhẹ','Nhiều mây','Mưa rào','Mưa cả ngày','Sáng mưa, chiều nắng'];
+
+const S={date:'',weather:'',equip:'',eng:'',worker:'',work:'',log:[]};
+
+/* ---------- lưu trong máy, không cần file ---------- */
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(d) Object.assign(S,d);
+  }catch(e){}
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ if(!iso) return ''; const[a,b,c]=iso.split('-'); return `${c}/${b}/${a}`; }
+function lines(t){ return String(t||'').split('\n').map(s=>s.replace(/^[-•\s]+/,'').trim()).filter(Boolean); }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2400); }
+
+/* ---------- dựng nội dung bản tin ---------- */
+const B='\u2022 ';                      // dấu chấm đen đầu dòng
+function build(){
+  const eq=lines(S.equip), w=lines(S.work);
+  let s=`BÁO CÁO THI CÔNG NGÀY ${fmtDate(S.date)}\n`;
+  s+=`1. Thời tiết: ${S.weather||'…'}\n`;
+  s+=`2. Thiết bị\n`;
+  s+= (eq.length ? eq.map(x=>B+x).join('\n') : B+'…') + '\n';
+  s+=`3. Nhân sự\n${B}Cán bộ kỹ thuật: ${S.eng||'…'} người\n${B}Công nhân: ${S.worker||'…'} người\n`;
+  s+=`4. Công việc\n`;
+  s+= w.length ? w.map(x=>B+x).join('\n') : B+'…';
+  return s;
+}
+function render(){
+  $('dayLbl').textContent=fmtDate(S.date);
+  $('out').textContent=build();
+  save();
+}
+
+/* ---------- thời tiết bấm nhanh ---------- */
+$('wChips').innerHTML=WEATHERS.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
+$('wChips').onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  S.weather=b.dataset.w; $('fWeather').value=S.weather; markW(); render();
+};
+function markW(){
+  document.querySelectorAll('#wChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.w===S.weather));
+}
+
+/* ---------- việc hay lặp lại ---------- */
+function recentWorks(){
+  const seen=new Map();
+  S.log.forEach(e=>lines(e.work).forEach(w=>seen.set(w,(seen.get(w)||0)+1)));
+  return [...seen.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+}
+function renderQuick(){
+  const r=recentWorks();
+  $('workQuick').innerHTML=r.map(w=>`<button class="chip" data-add="${w.replace(/"/g,'&quot;')}">+ ${w}</button>`).join('');
+}
+$('workQuick').onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const cur=lines(S.work);
+  if(cur.includes(b.dataset.add)) return toast('Việc này đã có trong danh sách');
+  cur.push(b.dataset.add); S.work=cur.join('\n'); $('fWork').value=S.work; render();
+};
+
+/* ---------- liên kết ô nhập ---------- */
+[['fWeather','weather'],['fEquip','equip'],['fEng','eng'],['fWorker','worker'],['fWork','work']]
+.forEach(([id,k])=>{
+  $(id).addEventListener('input',e=>{ S[k]=e.target.value; if(k==='weather') markW(); render(); });
+});
+
+/* ---------- chép bản tin + ghi nhật ký ---------- */
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+    ta.remove(); return ok;
+  }
+}
+$('btnCopy').onclick=async()=>{
+  const txt=build();
+  const ok=await copyText(txt);
+  const i=S.log.findIndex(e=>e.date===S.date);
+  const entry={date:S.date,weather:S.weather,equip:S.equip,eng:S.eng,worker:S.worker,work:S.work};
+  if(i>=0) S.log[i]=entry; else S.log.unshift(entry);
+  S.log=S.log.slice(0,60);
+  save(); renderLog(); renderQuick();
+  toast(ok?'Đã chép — mở Zalo dán vào nhóm':'Không chép được, giữ vào phần bản tin để chép tay');
+};
+
+/* ---------- lấy lại nội dung hôm qua ---------- */
+$('btnYest').onclick=()=>{
+  const prev=S.log.find(e=>e.date!==S.date) || S.log[0];
+  if(!prev) return toast('Chưa có bản tin nào trước đó');
+  S.weather=prev.weather; S.equip=prev.equip; S.eng=prev.eng; S.worker=prev.worker; S.work=prev.work;
+  fill(); render(); toast('Đã lấy nội dung ngày '+fmtDate(prev.date)+' — sửa lại phần công việc');
+};
+
+/* ---------- nhật ký ---------- */
+function renderLog(){
+  $('logCount').textContent=S.log.length?S.log.length+' ngày':'';
+  if(!S.log.length){ $('log').innerHTML='<div class="item"><p>Chưa có bản tin nào. Bấm “Chép bản tin” là ngày hôm nay được lưu lại đây.</p></div>'; return; }
+  $('log').innerHTML=S.log.map(e=>`<div class="item">
+    <b>${fmtDate(e.date)}</b>
+    <p>${lines(e.work).join(' · ')||'—'}</p>
+    <button class="btn sm" data-open="${e.date}">Dùng lại</button>
+  </div>`).join('');
+}
+$('log').onclick=e=>{
+  const b=e.target.closest('button[data-open]'); if(!b) return;
+  const en=S.log.find(x=>x.date===b.dataset.open); if(!en) return;
+  S.weather=en.weather; S.equip=en.equip; S.eng=en.eng; S.worker=en.worker; S.work=en.work;
+  fill(); render(); window.scrollTo({top:0,behavior:'smooth'});
+  toast('Đã nạp nội dung ngày '+fmtDate(en.date));
+};
+
+/* ---------- khởi tạo ---------- */
+function fill(){
+  $('fWeather').value=S.weather||''; $('fEquip').value=S.equip||'';
+  $('fEng').value=S.eng||''; $('fWorker').value=S.worker||''; $('fWork').value=S.work||'';
+  markW();
+}
+(function init(){
+  load();
+  if(S.equip && S.equip.includes(';') && !S.equip.includes('\n'))   // chuyển dữ liệu kiểu cũ
+    S.equip=S.equip.split(';').map(x=>x.trim()).filter(Boolean).join('\n');
+  const t=today();
+  if(S.date!==t){                       // sang ngày mới: giữ thiết bị & nhân sự, xoá phần công việc
+    S.date=t; S.work='';
+  }
+  fill(); renderLog(); renderQuick(); render();
+})();
+</script>
+</body>
+</html>
